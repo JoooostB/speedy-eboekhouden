@@ -18,8 +18,11 @@ import (
 // gives ~2.5x headroom for unusual cases (multiple line items, long
 // supplier descriptions). 2048 — the previous value — was tight and
 // occasionally truncated for verbose vendors. Prompt version 3 added the
-// proposed regels (up to 8 objects) and the splitsadvies, hence 6144.
-const readInvoiceMaxTokens = 6144
+// proposed regels (up to 8 objects) and the splitsadvies, hence 6144 for
+// the JSON itself. Claude Sonnet 5.5 always thinks (adaptive) and that
+// thinking counts toward max_tokens even though its text is not returned,
+// so the limit leaves room for it on top of the answer.
+const readInvoiceMaxTokens = 16000
 
 // classifyTransactionMaxTokens covers the single-line classification
 // response (a few short JSON fields). 1024 is comfortably above the
@@ -281,8 +284,11 @@ func (s *Service) ReadInvoice(ctx context.Context, apiKey string, mediaType stri
 	prompt := buildInvoicePrompt(accounts)
 
 	msg, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-		Model:     anthropic.ModelClaudeSonnet4_5,
+		Model:     anthropic.ModelClaudeSonnet5_5,
 		MaxTokens: readInvoiceMaxTokens,
+		// Extraction, not reasoning: low effort keeps the thinking short
+		// (the API default is high). Thinking cannot be disabled on 5.5.
+		OutputConfig: anthropic.OutputConfigParam{Effort: anthropic.OutputConfigEffortLow},
 		// No temperature: API version 2026-10-21 (SDK v2) dropped sampling
 		// parameters. Stable suggestions across re-uploads come from the
 		// analysis cache keyed on the file hash (invoice:analyze).

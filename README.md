@@ -105,7 +105,7 @@ You don't need Node.js on your machine; the frontend is built inside its contain
 | Landing | Static HTML and CSS with one small script, no framework |
 | Containers | Docker, nginx 1.31 |
 | Orchestration | Kubernetes, Kustomize, Traefik |
-| AI | Claude Sonnet 4.5 (documents), Claude Haiku 4.5 (bank-line classification) |
+| AI | Claude Sonnet 5.5 (documents), Claude Haiku 4.5 (bank-line classification) |
 | Auth | WebAuthn passkeys |
 | Encryption | AES-256-GCM (Anthropic key, e-boekhouden token, SOAP and REST credentials) |
 | TLS | Let's Encrypt via cert-manager |
